@@ -1,0 +1,36 @@
+name: Notify IndexNow
+on:
+  push:
+    branches: [main]
+    paths: ['**.html', 'sitemap.xml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Submit public sitemap URLs
+        env:
+          SITE: https://shivaaybiller.github.io
+          KEY: 073878b4c6af4f4f9f2b5d33f00bbcd3
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, xml.etree.ElementTree as ET, time
+          site, key = os.environ['SITE'], os.environ['KEY']
+          for attempt in range(12):
+              try:
+                  assert urllib.request.urlopen(site+'/'+key+'.txt', timeout=20).read().decode().strip() == key
+                  root = ET.fromstring(urllib.request.urlopen(site+'/sitemap.xml', timeout=20).read())
+                  urls = [e.text for e in root.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc') if e.text and e.text.startswith(site+'/')]
+                  assert urls
+                  break
+              except Exception:
+                  if attempt == 11: raise
+                  time.sleep(20)
+          payload = dict(host='shivaaybiller.github.io', key=key, keyLocation=site+'/'+key+'.txt', urlList=urls)
+          req = urllib.request.Request('https://api.indexnow.org/indexnow', data=json.dumps(payload).encode(), headers={'Content-Type':'application/json; charset=utf-8'})
+          with urllib.request.urlopen(req, timeout=30) as response:
+              print('IndexNow HTTP', response.status, 'URLs:', len(urls))
+          PY
