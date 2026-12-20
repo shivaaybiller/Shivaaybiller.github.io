@@ -1,0 +1,18 @@
+.pad-stage{position:fixed;pointer-events:none;z-index:1;width:min(55vw,790px);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(ellipse 55% 36% at 42% 55%,#8cff332e,transparent 90%)}
+.pad-stage canvas{display:block;width:100%;height:100%}
+.hero .hero-content,.hero .hero-bottom{position:relative;z-index:2;pointer-events:none}
+.hero :is(a,button){pointer-events:auto}
+.hero .hero-content{pointer-events:auto}
+@media(max-width:760px){
+ .pad-stage{width:min(95vw,460px)}
+ .pad-space{height:min(67vw,320px)}
+ .hero .hero-content{padding-top:40px}
+ .hero h1{margin-bottom:0}
+}
+@media(min-width:761px) and (max-width:1150px){
+ .hero h1{font-size:6.6vw}
+ .hero .intro{max-width:46vw}
+ .hero .actions{max-width:50vw}
+}
+@media(min-width:1151px){.hero h1{font-size:min(6.85vw,100px)}}
+@media(prefers-reduced-motion:reduce){.pad-stage{position:absolute}}
